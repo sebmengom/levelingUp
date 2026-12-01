@@ -3,10 +3,10 @@
 #include <hardware/adc.h>
 #include <string>
 
-volatile uint32_t *out_set =
-    reinterpret_cast<volatile uint32_t *>(SIO_B + GPIO_OUT_SET_OFFSET);
-volatile uint32_t *out_clr =
-    reinterpret_cast<volatile uint32_t *>(SIO_B + GPIO_OUT_CLR_OFFSET);
+volatile uint32_t *out_set = reinterpret_cast<volatile uint32_t *>(
+    registers::SIO_B + registers::GPIO_OUT_SET_OFFSET);
+volatile uint32_t *out_clr = reinterpret_cast<volatile uint32_t *>(
+    registers::SIO_B + registers::GPIO_OUT_CLR_OFFSET);
 
 PotTracker::PotTracker(uint adcPin, uint inputPin, std::string inputType,
                        bool barStatus) {
@@ -30,23 +30,23 @@ void PotTracker::potLevel() {
       }
       uint32_t strip = (1u << ledsOn) - 1;
 
-      *out_clr = COUNTER_MASK;
+      *out_clr = masks::COUNTER_MASK;
       *out_set = strip << 14;
     } else if (type == "ldr") {
       if (raw < 1900) {
-        clearMaskShiftBit(LDR_MASK, 19);
+        clearMaskShiftBit(masks::LDR_MASK, 19);
       } else {
-        *out_clr = LDR_MASK;
+        *out_clr = masks::LDR_MASK;
       }
     } else if (type == "temp") {
       int mV = (raw * 3300) / 4095;
       int celsius = (mV / 10) - 6;
       if (celsius <= 19) {
-        clearMaskShiftBit(TEMP_MASK, 10);
+        clearMaskShiftBit(masks::TEMP_MASK, 10);
       } else if (celsius >= 22) {
-        clearMaskShiftBit(TEMP_MASK, 12);
+        clearMaskShiftBit(masks::TEMP_MASK, 12);
       } else {
-        clearMaskShiftBit(TEMP_MASK, 11);
+        clearMaskShiftBit(masks::TEMP_MASK, 11);
       }
     }
     std::cout << type << ": " << raw << '\n';
