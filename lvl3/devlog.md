@@ -55,9 +55,9 @@ The three sensors use the same class, `PotTracker`. Each object gets its own ADC
 | Cover and uncover the LDR | | Covered: dropped from about 1.91 V to about 1.17 V, pretty fast. Uncovered: went back up, also super fast. |
 | Heat and cool the LM35 | Touching it would heat it up. | Touching didn't work because my fingers were cold. Blowing warm air raised it (yellow/red), blowing cold air lowered it (green). |
 | Read the ADC twice and keep the second | It would stop the values from getting mixed. | No change. The LM35 stayed high until I fixed the ground. |
-| A: floating pin (unplug GP26) | | |
-| B: LDR with 1 kΩ instead of 10 kΩ | | |
-| C: internal temp sensor vs LM35 | | |
+| A: floating pin (unplug GP26) | A really low value. | Around 800, and it didn't change when I touched the wire. With nothing connected the pin is floating (`adc_gpio_init` turns off the pull-ups/pull-downs), so it reads leftover charge, not 0. A disconnected sensor reads garbage that looks real. |
+| B: LDR with 1 kΩ instead of 10 kΩ | | Always about 1000 raw, worse than the 10k. The LDR is 7k to 18k, so it takes almost all the voltage and the middle point stays low and barely moves. The fixed resistor should be close to the sensor's resistance. |
+| C: internal temp sensor (ADC input 4) vs LM35 | | LM35 (with −6): raw 249–254, always 14 °C. Internal: raw 894–904, 14 to 18 °C, mostly 15. They agree within about 1 °C, so the −6 calibration was good. The internal one jumps because 1 raw step is worth about 0.47 °C (1.721 mV/°C), while on the LM35 it's about 0.08 °C (10 mV/°C). For the thermostat I'd trust the LM35 because it's steadier. |
 
 ## What I learned:
 - **ADC:** I finally understood how the ADC works and the rules behind it. It turns a voltage into a raw number from 0 to 4095. It has one reader: `adc_select_input` chooses which pin it listens to and `adc_read` listens, so always select first. An ADC pin must never be an output.
@@ -65,4 +65,4 @@ The three sensors use the same class, `PotTracker`. Each object gets its own ADC
 - **Circuits:** every day I learn more with practice. Voltage dividers, and why a shared ground can change a reading.
 - **Classes:** with one class I created 3 different objects that each read their own sensor, instead of copying the same code 3 times. `lastChangeCounter` had to be a member so each object keeps its own last time safe. A `static` variable would be one copy shared by all the objects.
 
-# NEXT: namespaces, experiments A/B/C, then LVL4
+# NEXT: LVL4
