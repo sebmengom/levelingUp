@@ -1,6 +1,7 @@
 #include "potTracker.h"
 #include "board.h"
 #include <hardware/adc.h>
+#include <iostream>
 #include <string>
 
 volatile uint32_t *out_set = reinterpret_cast<volatile uint32_t *>(
@@ -41,6 +42,7 @@ void PotTracker::potLevel() {
     } else if (type == "temp") {
       int mV = (raw * 3300) / 4095;
       int celsius = (mV / 10) - 6;
+      std::cout << "LM Temp: " << celsius << '\n';
       if (celsius <= 19) {
         clearMaskShiftBit(masks::TEMP_MASK, 10);
       } else if (celsius >= 22) {
@@ -48,6 +50,9 @@ void PotTracker::potLevel() {
       } else {
         clearMaskShiftBit(masks::TEMP_MASK, 11);
       }
+    } else {
+      int temp = 27 - (voltage - 0.706) / 0.001721;
+      std::cout << "Inside TEMP: " << temp << '\n';
     }
     std::cout << type << ": " << raw << '\n';
     lastChangeCounter = get_absolute_time();

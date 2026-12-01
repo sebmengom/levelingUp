@@ -12,7 +12,9 @@ project(lvl3 C CXX ASM)
 
 pico_sdk_init()
 
-add_executable(lvl3 main.cpp board.cpp potTracker.cpp)
+add_executable(lvl3 main.cpp ${CMAKE_CURRENT_SOURCE_DIR}/../board.cpp potTracker.cpp)
+
+target_include_directories(lvl3 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
 target_link_libraries(lvl3 pico_stdlib hardware_adc)
 
